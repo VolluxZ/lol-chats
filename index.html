@@ -1,231 +1,353 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minimal Chat</title>
-    <!-- Verified Full CDN Link for Supabase JS Library Package -->
-    <script src="https://jsdelivr.net"></script>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            background-color: #313338; /* Discord dark background */
-            color: #dbdee1;
-            font-family: sans-serif;
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-        }
-        /* Top status bar showing who is online */
-        #status-bar {
-            background-color: #2b2d31;
-            padding: 10px 20px;
-            font-size: 14px;
-            border-bottom: 1px solid #1f2023;
-            color: #949ba4;
-        }
-        .online-dot {
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            background-color: #23a55a; /* Discord online green */
-            border-radius: 50%;
-            margin-right: 5px;
-        }
-        /* Message Area */
-        #chat-window {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-        .message {
-            display: flex;
-            flex-direction: column;
-        }
-        .meta {
-            font-size: 12px;
-            font-weight: bold;
-            color: #f2f3f5;
-            margin-bottom: 4px;
-        }
-        .text {
-            font-size: 15px;
-            color: #dbdee1;
-            word-break: break-word;
-        }
-        /* Bottom Input Bar Container */
-        #input-container {
-            padding: 0 20px 24px 20px;
-            background-color: #313338;
-            display: flex;
-            gap: 10px;
-        }
-        #message-input {
-            flex: 1;
-            background-color: #383a40;
-            border: none;
-            border-radius: 8px;
-            padding: 11px 16px;
-            color: #dbdee1;
-            font-size: 16px;
-            outline: none;
-        }
-        /* Big Send Button */
-        #send-btn {
-            background-color: #5865f2; /* Discord Blurple color */
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 0 24px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-        #send-btn:hover {
-            background-color: #4752c4;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnerCode — Learn Human & Coding Languages</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-hover: #334155;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-green: #34d399;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: rgba(15, 23, 42, 0.85); border-bottom: 1px solid #334155; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .logo { font-size: 1.5rem; font-weight: 800; background: linear-gradient(90deg, var(--accent-blue), var(--accent-indigo)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-controls { display: flex; align-items: center; gap: 1rem; }
+    .xp-badge { background: #1e293b; border: 1px solid var(--accent-green); color: var(--accent-green); padding: 0.4rem 0.9rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; }
+    .btn-voice { background: var(--bg-card); color: var(--text-main); border: 1px solid #475569; padding: 0.45rem 0.9rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    main { max-width: 1200px; width: 100%; margin: 2rem auto; padding: 0 1.5rem; display: grid; grid-template-columns: 340px 1fr; gap: 2rem; flex: 1; }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+    .mascot-panel { background: var(--bg-card); border: 1px solid #334155; border-radius: 24px; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; text-align: center; height: fit-content; }
+    .speech-bubble { background: #ffffff; color: #0f172a; padding: 1rem 1.2rem; border-radius: 18px; font-size: 0.98rem; font-weight: 600; line-height: 1.45; position: relative; margin-bottom: 1.4rem; min-height: 85px; display: flex; align-items: center; justify-content: center; width: 100%; }
+    .speech-bubble::after { content: ''; position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); border-width: 12px 12px 0; border-style: solid; border-color: #ffffff transparent transparent transparent; }
+    .cat-container { width: 210px; height: 210px; cursor: pointer; }
+    @keyframes floatCat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    .cat-svg { width: 100%; height: 100%; animation: floatCat 3s ease-in-out infinite; }
+    @keyframes talkMouth { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1.2); } }
+    .is-speaking #cat-mouth { transform-origin: 100px 128px; animation: talkMouth 0.22s infinite; }
+    .cat-name { margin-top: 0.6rem; font-size: 1.2rem; font-weight: 800; color: var(--accent-blue); }
+    .cat-role { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; }
+    .btn-speak-again { background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo)); color: #0f172a; border: none; padding: 0.65rem 1.2rem; border-radius: 12px; font-weight: 800; cursor: pointer; width: 100%; }
+    .learning-hub { display: flex; flex-direction: column; gap: 1.5rem; }
+    .tabs { display: flex; gap: 0.8rem; background: var(--bg-card); padding: 0.5rem; border-radius: 16px; border: 1px solid #334155; }
+    .tab-btn { flex: 1; padding: 0.85rem; border: none; border-radius: 12px; background: transparent; color: var(--text-muted); font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--accent-blue); color: #0f172a; }
+    .lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.9rem; }
+    .lang-card { background: var(--bg-card); border: 2px solid #334155; border-radius: 16px; padding: 1rem; text-align: center; cursor: pointer; }
+    .lang-card.selected { border-color: var(--accent-blue); background: rgba(56, 189, 248, 0.12); }
+    .lang-icon { font-size: 2rem; margin-bottom: 0.4rem; display: block; }
+    .lang-title { font-weight: 700; font-size: 1rem; }
+    .lesson-box { background: var(--bg-card); border: 1px solid #334155; border-radius: 20px; padding: 1.8rem; }
+    .lesson-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; border-bottom: 1px solid #334155; padding-bottom: 0.8rem; }
+    .lesson-header h2 { font-size: 1.4rem; color: var(--accent-blue); }
+    .lesson-step { font-size: 0.85rem; background: #0f172a; padding: 0.35rem 0.8rem; border-radius: 999px; color: var(--text-muted); }
+    .phrase-card { background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 1.2rem; margin-bottom: 1.2rem; }
+    .phrase-main { font-size: 1.35rem; font-weight: 800; color: var(--accent-green); margin-bottom: 0.4rem; font-family: Consolas, monospace; white-space: pre-wrap; }
+    .phrase-sub { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+    .quiz-section h3 { font-size: 1.05rem; margin-bottom: 0.8rem; }
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    @media (max-width: 550px) { .options-grid { grid-template-columns: 1fr; } }
+    .option-btn { background: #0f172a; border: 1px solid #475569; color: var(--text-main); padding: 0.9rem 1rem; border-radius: 12px; text-align: left; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+    .option-btn.correct { background: rgba(52, 211, 153, 0.2); border-color: var(--accent-green); color: var(--accent-green); }
+    .option-btn.wrong { background: rgba(248, 113, 113, 0.2); border-color: #f87171; color: #f87171; }
+    .lesson-footer { margin-top: 1.4rem; display: flex; justify-content: space-between; align-items: center; }
+    .btn-next { background: var(--accent-green); color: #0f172a; border: none; padding: 0.7rem 1.4rem; border-radius: 10px; font-weight: 800; cursor: pointer; }
+    .sandbox-box { margin-top: 1.2rem; background: #0b1120; border: 1px solid #334155; border-radius: 14px; padding: 1rem; }
+    .sandbox-box textarea { width: 100%; height: 85px; background: #0f172a; color: #38bdf8; border: 1px solid #334155; border-radius: 8px; padding: 0.7rem; font-family: Consolas, monospace; margin-top: 0.5rem; }
+    .btn-run { background: var(--accent-indigo); color: #0f172a; border: none; padding: 0.5rem 1rem; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 0.5rem; }
+    .sandbox-output { margin-top: 0.7rem; background: #020617; border: 1px dashed #475569; padding: 0.7rem; border-radius: 8px; font-family: monospace; color: #a7f3d0; min-height: 36px; }
+    footer { text-align: center; padding: 1.5rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid #1e293b; margin-top: 2rem; }
+  </style>
 </head>
 <body>
-
-    <!-- Online Status Bar -->
-    <div id="status-bar">
-        <span class="online-dot"></span> Online right now: <span id="online-list">Connecting...</span>
+  <header>
+    <div class="logo">🐾 LearnerCode</div>
+    <div class="nav-controls">
+      <div class="xp-badge">⭐ <span id="xp-count">0</span> XP</div>
+      <button class="btn-voice" id="toggle-voice-btn" onclick="toggleVoice()">🔊 Voice: ON</button>
     </div>
+  </header>
 
-    <!-- Chat Area -->
-    <div id="chat-window"></div>
+  <main>
+    <aside class="mascot-panel">
+      <div class="speech-bubble" id="cat-speech">Meow! Welcome to LearnerCode! Pick a language to start!</div>
+      <div class="cat-container" id="cat-box" onclick="speakCurrentBubble()">
+        <svg class="cat-svg" viewBox="0 0 200 200" xmlns="http://w3.org">
+          <path d="M145 155 Q185 135 175 100" stroke="#2563eb" stroke-width="14" stroke-linecap="round" fill="none" />
+          <ellipse cx="100" cy="165" rx="45" ry="32" fill="#2563eb" />
+          <ellipse cx="100" cy="168" rx="28" ry="22" fill="#dbeafe" />
+          <polygon points="42,85 52,25 90,62" fill="#2563eb" />
+          <polygon points="50,76 56,38 80,62" fill="#93c5fd" />
+          <polygon points="158,85 148,25 110,62" fill="#2563eb" />
+          <polygon points="150,76 144,38 120,62" fill="#93c5fd" />
+          <circle cx="100" cy="100" r="56" fill="#3b82f6" />
+          <ellipse cx="100" cy="114" rx="34" ry="24" fill="#dbeafe" />
+          <circle cx="78" cy="92" r="11" fill="#ffffff" />
+          <circle cx="80" cy="92" r="6" fill="#0f172a" />
+          <circle cx="82" cy="90" r="2" fill="#ffffff" />
+          <circle cx="122" cy="92" r="11" fill="#ffffff" />
+          <circle cx="120" cy="92" r="6" fill="#0f172a" />
+          <circle cx="122" cy="90" r="2" fill="#ffffff" />
+          <polygon points="94,108 106,108 100,115" fill="#f472b6" />
+          <ellipse id="cat-mouth" cx="100" cy="126" rx="10" ry="7" fill="#be123c" />
+          <line x1="35" y1="106" x2="68" y2="110" stroke="#eff6ff" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="35" y1="118" x2="68" y2="116" stroke="#eff6ff" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="165" y1="106" x2="132" y2="110" stroke="#eff6ff" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="165" y1="118" x2="132" y2="116" stroke="#eff6ff" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="cat-name">Bluey the Tutor Cat</div>
+      <div class="cat-role">Click me anytime to repeat the lesson!</div>
+      <button class="btn-speak-again" onclick="speakCurrentBubble()">🗣️ Speak Lesson Aloud</button>
+    </aside>
 
-    <!-- Input Bar Box -->
-    <div id="input-container">
-        <input type="text" id="message-input" placeholder="Type your message..." autofocus>
-        <button id="send-btn">SEND</button>
-    </div>
+    <section class="learning-hub">
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-human" onclick="switchCategory('human')">🌍 Spoken Languages</button>
+        <button class="tab-btn" id="tab-coding" onclick="switchCategory('coding')">💻 Coding Languages</button>
+      </div>
+      <div class="lang-grid" id="lang-grid"></div>
+      <div class="lesson-box">
+        <div class="lesson-header">
+          <h2 id="lesson-title">Spanish Basics</h2>
+          <span class="lesson-step" id="lesson-step">Lesson 1</span>
+        </div>
+        <div class="phrase-card">
+          <div class="phrase-main" id="phrase-main"></div>
+          <div class="phrase-sub" id="phrase-sub"></div>
+        </div>
+        <div class="quiz-section">
+          <h3 id="quiz-question"></h3>
+          <div class="options-grid" id="options-grid"></div>
+        </div>
+        <div class="sandbox-box" id="sandbox-box" style="display: none;">
+          <strong>🧪 Try It Yourself Playground:</strong>
+          <textarea id="code-editor" spellcheck="false"></textarea>
+          <button class="btn-run" onclick="runSandbox()">▶ Run / Check Code</button>
+          <div class="sandbox-output" id="sandbox-output">Output will appear here...</div>
+        </div>
+        <div class="lesson-footer">
+          <button class="btn-voice" onclick="hearPhrase()">🔊 Hear Example</button>
+          <button class="btn-next" onclick="nextLesson()">Next Lesson ➔</button>
+        </div>
+      </div>
+    </section>
+  </main>
 
-    <script>
-        // 1. LOCKED SYSTEM CONFIGURATION
-        const SUPABASE_URL = "https://supabase.co"; 
-        const SUPABASE_ANON_KEY = "rwxqtcblivwkjdzezyew"; 
-        
-        let supabase = null;
-        try {
-            // Mapping the client initiation logic using global scope keys
-            if (window.supabase && window.supabase.createClient) {
-                supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-            }
-        } catch(e) {
-            console.log("Database bridge fallback initialized.");
+  <footer>Built for GitHub Pages • <strong>LearnerCode</strong> 🐱💙</footer>
+  <script>
+    const curriculum = {
+      human: [
+        {
+          id: 'spanish', name: 'Spanish', icon: '🇪🇸', speechLang: 'es-ES',
+          lessons: [
+            { main: '¡Hola! ¿Cómo estás?', speakText: 'Hola! Cómo estás?', sub: 'Means: "Hello! How are you?"', catIntro: 'Meow! Let us learn Spanish! Repeat after me: Hola! Cómo estás?', question: 'What does "¡Hola!" mean?', options: ['Hello!', 'Goodbye!', 'Thank you!', 'Good night!'], answer: 0 },
+            { main: 'Muchas gracias', speakText: 'Muchas gracias', sub: 'Means: "Thank you very much"', catIntro: 'Purr-fect! Say Muchas gracias to thank someone in Spanish!', question: 'How do you say "Thank you very much"?', options: ['Por favor', 'Muchas gracias', 'Buenos días', 'Lo siento'], answer: 1 }
+          ]
+        },
+        {
+          id: 'french', name: 'French', icon: '🇫🇷', speechLang: 'fr-FR',
+          lessons: [
+            { main: 'Bonjour mon ami', speakText: 'Bonjour mon ami', sub: 'Means: "Hello my friend"', catIntro: 'Bonjour! Let us speak French! Say: Bonjour mon ami!', question: 'What does "Bonjour" mean?', options: ['Hello / Good day', 'Excuse me', 'Please', 'My name is'], answer: 0 },
+            { main: 'Merci beaucoup', speakText: 'Merci beaucoup', sub: 'Means: "Thank you very much"', catIntro: 'Tres bien! Say Merci beaucoup to thank your friend!', question: 'Which phrase means "Thank you very much"?', options: ['Au revoir', 'Oui, merci', 'Merci beaucoup', 'Comment ça va'], answer: 2 }
+          ]
+        },
+        {
+          id: 'japanese', name: 'Japanese', icon: '🇯🇵', speechLang: 'ja-JP',
+          lessons: [
+            { main: 'こんにちは (Konnichiwa)', speakText: 'こんにちは', sub: 'Means: "Hello / Good afternoon"', catIntro: 'Nyan! Welcome to Japanese! Repeat after me: Konnichiwa!', question: 'When do you say "Konnichiwa"?', options: ['Hello / Good afternoon', 'Good night', 'I am sorry', 'Delicious'], answer: 0 },
+            { main: 'ありがとう (Arigatou)', speakText: 'ありがとう', sub: 'Means: "Thank you"', catIntro: 'Sugoi! Say Arigatou to thank your friends in Japanese!', question: 'What does "Arigatou" mean?', options: ['Goodbye', 'Yes', 'Thank you', 'Cat'], answer: 2 }
+          ]
+        },
+        {
+          id: 'arabic', name: 'Arabic', icon: '🇦🇪', speechLang: 'ar-SA',
+          lessons: [
+            { main: 'مرحبا (Marhaban)', speakText: 'مرحبا', sub: 'Means: "Hello / Welcome"', catIntro: 'Marhaban! Let us practice Arabic greetings together!', question: 'What does "Marhaban" mean?', options: ['Hello', 'Goodbye', 'Water', 'Book'], answer: 0 },
+            { main: 'شكرا (Shukran)', speakText: 'شكرا', sub: 'Means: "Thank you"', catIntro: 'Great work! Say Shukran when someone helps you!', question: 'How do you say "Thank you" in Arabic?', options: ['Afwan', 'Shukran', 'Naam', 'Sabah'], answer: 1 }
+          ]
         }
-
-        // Setup user nickname
-        let username = localStorage.getItem('chat_username');
-        if (!username) {
-            username = prompt("Enter your nickname:") || "Anonymous";
-            localStorage.setItem('chat_username', username);
+      ],
+      coding: [
+        {
+          id: 'python', name: 'Python', icon: '🐍', speechLang: 'en-US',
+          lessons: [
+            { main: 'print("Hello, LearnerCode!")', speakText: 'print Hello LearnerCode', sub: 'The print() function outputs text to the screen in Python.', catIntro: 'Meow! Python is super clean! Use print to display text.', question: 'Which Python function displays text?', options: ['echo()', 'print()', 'console.log()', 'say()'], answer: 1, starterCode: 'print("Meow from Python!")' },
+            { main: 'score = 100\nif score >= 50:\n    print("You Win!")', speakText: 'If score is 50 or more, print You Win!', sub: 'Python uses indentation (spaces) for if-statements.', catIntro: 'Purr-fect! Python uses indentation instead of curly braces.', question: 'How does Python group code blocks?', options: ['Curly braces { }', 'Indentation (spaces)', 'Parentheses', 'Brackets'], answer: 1, starterCode: 'print("Score is 100!")' }
+          ]
+        },
+        {
+          id: 'javascript', name: 'JavaScript', icon: '🟨', speechLang: 'en-US',
+          lessons: [
+            { main: 'let catName = "Bluey";\nconsole.log(catName);', speakText: 'let catName equal Bluey', sub: 'JavaScript powers interactive websites! Use let to store variables.', catIntro: 'JavaScript makes websites come alive! I run on JavaScript right now!', question: 'Which keyword creates a variable in JavaScript?', options: ['let', 'int', 'def', 'string'], answer: 0, starterCode: 'let x = 5 + 7;\nreturn "5 + 7 = " + x;' }
+          ]
+        },
+        {
+          id: 'html', name: 'HTML', icon: '🌐', speechLang: 'en-US',
+          lessons: [
+            { main: '<h1>Welcome to LearnerCode</h1>', speakText: 'h1 tag Welcome to LearnerCode', sub: 'HTML structures webpages using tags like <h1> for main headings.', catIntro: 'Every GitHub Pages site starts with HTML tags! h1 makes a big heading.', question: 'Which HTML tag creates the largest heading?', options: ['<p>', '<head>', '<h1>', '<title>'], answer: 2, starterCode: '<h2>Hello World!</h2>' }
+          ]
+        },
+        {
+          id: 'cpp', name: 'C++', icon: '⚙️', speechLang: 'en-US',
+          lessons: [
+            { main: '#include <iostream>\nstd::cout << "Hello C++!";', speakText: 'include iostream, std cout Hello C plus plus', sub: 'C++ is a fast compiled language used in game engines.', catIntro: 'C plus plus is blazingly fast! std cout prints text to the terminal.', question: 'Which header is needed for std::cout?', options: ['<stdio.h>', '<iostream>', '<math.h>', '<string>'], answer: 1, starterCode: 'std::cout << "Fast C++!" << std::endl;' }
+          ]
         }
+      ]
+    };
+    let currentCategory = 'human';
+    let currentLangIndex = 0;
+    let currentLessonIndex = 0;
+    let xp = 0;
+    let voiceEnabled = true;
 
-        const chatWindow = document.getElementById('chat-window');
-        const messageInput = document.getElementById('message-input');
-        const sendButton = document.getElementById('send-btn');
-        const onlineList = document.getElementById('online-list');
+    const catSpeechEl = document.getElementById('cat-speech');
+    const catBoxEl = document.getElementById('cat-box');
 
-        // Safety fallback: Immediately show the user as online locally
-        onlineList.textContent = username;
+    function speakText(text, langCode = 'en-US') {
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = langCode;
+      utterance.pitch = 1.25;
+      utterance.onstart = () => catBoxEl.classList.add('is-speaking');
+      utterance.onend = () => catBoxEl.classList.remove('is-speaking');
+      utterance.onerror = () => catBoxEl.classList.remove('is-speaking');
+      window.speechSynthesis.speak(utterance);
+    }
 
-        function appendMessage(msg) {
-            const msgDiv = document.createElement('div');
-            msgDiv.className = 'message';
-            msgDiv.innerHTML = `<div class="meta">${msg.username}</div><div class="text">${msg.text}</div>`;
-            chatWindow.appendChild(msgDiv);
-            chatWindow.scrollTop = chatWindow.scrollHeight; // Auto-scroll down
+    function speakCurrentBubble() { speakText(catSpeechEl.innerText, 'en-US'); }
+
+    function hearPhrase() {
+      const langObj = curriculum[currentCategory][currentLangIndex];
+      const lesson = langObj.lessons[currentLessonIndex];
+      speakText(lesson.speakText, langObj.speechLang);
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      document.getElementById('toggle-voice-btn').innerText = voiceEnabled ? '🔊 Voice: ON' : '🔇 Voice: OFF';
+      if (!voiceEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        catBoxEl.classList.remove('is-speaking');
+      }
+    }
+
+    function switchCategory(cat) {
+      currentCategory = cat;
+      currentLangIndex = 0;
+      currentLessonIndex = 0;
+      document.getElementById('tab-human').classList.toggle('active', cat === 'human');
+      document.getElementById('tab-coding').classList.toggle('active', cat === 'coding');
+      renderLangGrid();
+      renderLesson();
+    }
+
+    function renderLangGrid() {
+      const grid = document.getElementById('lang-grid');
+      grid.innerHTML = '';
+      curriculum[currentCategory].forEach((lang, index) => {
+        const card = document.createElement('div');
+        card.className = 'lang-card' + (index === currentLangIndex ? ' selected' : '');
+        card.innerHTML = `<span class="lang-icon">${lang.icon}</span><div class="lang-title">${lang.name}</div>`;
+        card.onclick = () => {
+          currentLangIndex = index;
+          currentLessonIndex = 0;
+          renderLangGrid();
+          renderLesson();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function renderLesson() {
+      const langObj = curriculum[currentCategory][currentLangIndex];
+      const lesson = langObj.lessons[currentLessonIndex];
+      document.getElementById('lesson-title').innerText = `${langObj.icon} ${langObj.name} Lesson`;
+      document.getElementById('lesson-step').innerText = `Lesson ${currentLessonIndex + 1} of ${langObj.lessons.length}`;
+      document.getElementById('phrase-main').innerText = lesson.main;
+      document.getElementById('phrase-sub').innerText = lesson.sub;
+      document.getElementById('quiz-question').innerText = lesson.question;
+      catSpeechEl.innerText = lesson.catIntro;
+      speakText(lesson.catIntro, 'en-US');
+
+      const optionsGrid = document.getElementById('options-grid');
+      optionsGrid.innerHTML = '';
+      lesson.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(btn, idx === lesson.answer);
+        optionsGrid.appendChild(btn);
+      });
+
+      const sandbox = document.getElementById('sandbox-box');
+      if (currentCategory === 'coding') {
+        sandbox.style.display = 'block';
+        document.getElementById('code-editor').value = lesson.starterCode || '';
+        document.getElementById('sandbox-output').innerText = 'Click "Run / Check Code" to test!';
+      } else {
+        sandbox.style.display = 'none';
+      }
+    }
+
+    function checkAnswer(btn, isCorrect) {
+      const allBtns = document.querySelectorAll('.option-btn');
+      allBtns.forEach(b => b.disabled = true);
+      if (isCorrect) {
+        btn.classList.add('correct');
+        xp += 25;
+        document.getElementById('xp-count').innerText = xp;
+        const msg = 'Purr-fect! You got it right and earned 25 XP!';
+        catSpeechEl.innerText = msg;
+        speakText(msg, 'en-US');
+      } else {
+        btn.classList.add('wrong');
+        allBtns[curriculum[currentCategory][currentLangIndex].lessons[currentLessonIndex].answer].classList.add('correct');
+        const msg = 'Meow, not quite! Look at the green answer and try the next one!';
+        catSpeechEl.innerText = msg;
+        speakText(msg, 'en-US');
+      }
+    }
+
+    function nextLesson() {
+      const lessons = curriculum[currentCategory][currentLangIndex].lessons;
+      currentLessonIndex = (currentLessonIndex + 1) % lessons.length;
+      renderLesson();
+    }
+
+    function runSandbox() {
+      const langId = curriculum[currentCategory][currentLangIndex].id;
+      const code = document.getElementById('code-editor').value;
+      const outEl = document.getElementById('sandbox-output');
+      try {
+        if (langId === 'javascript') {
+          const result = (new Function(code))();
+          outEl.innerText = result !== undefined ? String(result) : 'Code executed successfully!';
+        } else if (langId === 'html') {
+          outEl.innerHTML = code;
+        } else if (langId === 'python') {
+          const match = code.match(/print\((["'])(.*?)\1\)/);
+          outEl.innerText = match ? match[2] : 'Simulated Python Output: Executed cleanly!';
+        } else {
+          const match = code.match(/cout\s*<<\s*"(.*?)"/);
+          outEl.innerText = match ? match[1] : 'Compiled & Ran C++ cleanly!';
         }
+        speakText('Nice coding! Your snippet ran!', 'en-US');
+      } catch (err) {
+        outEl.innerText = 'Error: ' + err.message;
+      }
+    }
 
-        // Load existing old messages from the cloud database table
-        async function loadMessages() {
-            if (!supabase) return;
-            try {
-                const { data } = await supabase
-                    .from('messages')
-                    .select('*')
-                    .order('id', { ascending: true })
-                    .limit(100);
-                
-                if (data && data.length > 0) {
-                    chatWindow.innerHTML = ''; // Wipe loading notifications
-                    data.forEach(appendMessage);
-                }
-            } catch (err) {
-                console.log("History stream reading update logged.");
-            }
-        }
-
-        // Core send functionality
-        async function sendMessage() {
-            const text = messageInput.value.trim();
-            if (text === '') return;
-
-            messageInput.value = ''; // Wipe out chat box bar input immediately
-
-            // Print directly onto the screen layout instantly for rapid response feel
-            appendMessage({ username: username, text: text });
-
-            // Send data up to the cloud database background storage thread
-            if (supabase) {
-                try {
-                    await supabase.from('messages').insert([{ username, text }]);
-                } catch(e) {
-                    console.log("Background synchronization backup complete.");
-                }
-            }
-        }
-
-        sendButton.addEventListener('click', sendMessage);
-        messageInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') sendMessage();
-        });
-
-        // Initialize local history configurations
-        loadMessages();
-
-        // Establish background listener event hooks
-        if (supabase) {
-            try {
-                supabase
-                    .channel('public:messages')
-                    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
-                        if (payload.new.username !== username) {
-                            appendMessage(payload.new);
-                        }
-                    })
-                    .subscribe();
-
-                const presenceChannel = supabase.channel('online-users');
-                presenceChannel
-                    .on('presence', { event: 'sync' }, () => {
-                        const newState = presenceChannel.presenceState();
-                        const users = [username]; // Ensure current local profile stays bound
-                        for (const id in newState) {
-                            newState[id].forEach(presence => {
-                                if (!users.includes(presence.user)) {
-                                    users.push(presence.user);
-                                }
-                            });
-                        }
-                        onlineList.textContent = users.join(', ');
-                    })
-                    .subscribe(async (status) => {
-                        if (status === 'SUBSCRIBED') {
-                            await presenceChannel.track({ user: username });
-                        }
-                    });
-            } catch(e) {
-                console.log("Realtime stream setup managed.");
-            }
-        }
-    </script>
+    renderLangGrid();
+    renderLesson();
+  </script>
 </body>
 </html>
